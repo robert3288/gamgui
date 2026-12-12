@@ -33,9 +33,9 @@ $fakeGam = Join-Path $fixtureRoot 'gam.exe'
 
 function Invoke-FakeGam([string[]] $ArgumentList, [string] $OutputPath) {
     $parameters = [object[]]::new($runner.GetParameters().Length)
-    $parameters[0] = [System.Management.Automation.PSObject]::AsPSObject($ArgumentList).BaseObject
-    if ($PSBoundParameters.ContainsKey('OutputPath')) { $parameters[1] = [string]::Concat($OutputPath, "") }
-    $parameters[2] = [string]::Concat($fakeGam, "")
+    $parameters[0] = $ArgumentList.PSObject.BaseObject
+    if ($PSBoundParameters.ContainsKey('OutputPath')) { $parameters[1] = $OutputPath.PSObject.BaseObject }
+    $parameters[2] = $fakeGam.PSObject.BaseObject
     for ($i = 3; $i -lt $parameters.Length; $i++) {
         $parameters[$i] = [Type]::Missing
     }
@@ -44,7 +44,7 @@ function Invoke-FakeGam([string[]] $ArgumentList, [string] $OutputPath) {
 }
 
 function Find-ExactDevice([string] $Csv, [string] $Kind, [string] $Value) {
-    return $targeting.Invoke($null, [object[]] @([string]::Concat($Csv, ""), [string]::Concat($Kind, ""), [string]::Concat($Value, "")))
+    return $targeting.Invoke($null, [object[]] @($Csv.PSObject.BaseObject, $Kind.PSObject.BaseObject, $Value.PSObject.BaseObject))
 }
 
 try {
@@ -111,10 +111,10 @@ try {
         )) {
             $action.SelectedItem = $case.Action
             $plan = $buildPlan.Invoke($form, $null)
-            $steps = $plan.GetType().GetField('Steps').GetValue($plan)
+            $steps = $plan.GetType().GetField('Steps').GetValue($plan.PSObject.BaseObject)
             $actual = $steps[0] -join ' '
             if (-not $actual.EndsWith($case.Expected)) { throw "Incorrect $($case.Action) plan: $actual" }
-            $rendered = $preview.Invoke($null, [object[]] @([System.Management.Automation.PSObject]::AsPSObject($plan).BaseObject))
+            $rendered = $preview.Invoke($null, [object[]] @($plan.PSObject.BaseObject))
             $expectedTail = ($case.Expected.Split(' ') | ForEach-Object { "'$_'" }) -join ' '
             if (-not $rendered.EndsWith($expectedTail)) { throw "Preview differs from $($case.Action) plan: $rendered" }
         }
