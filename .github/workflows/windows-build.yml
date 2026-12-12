@@ -1,0 +1,24 @@
+name: Windows build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, fix/gam-safety]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build GAM GUI
+        shell: cmd
+        run: msbuild GAM4.sln /t:Rebuild /m /p:Configuration=Release /p:GenerateManifests=false /p:SignManifests=false
+      - name: Test argument handling and device selection without GAM credentials
+        shell: powershell
+        run: ./tests/safety.ps1
